@@ -8,8 +8,8 @@ import neopixel
 class HardwareInterface():
 
     def __init__(self):
-        self.currentRGBValue = (0,0,0)
-        self.RGBOffValue = (0,0,0)
+        self.currentHexValue = "#000000"
+        self.hexOffValue = "#000000"
         pass
 
 
@@ -21,8 +21,8 @@ class HardwareInterface():
 
     def updateColour(self, newColour):
 
-        newColourRGB = tuple(int(newColour[i:i+2], 16) for i in (0, 2, 4))
-        self.currentRGBValue = newColourRGB
+        self.currentHexValue = newColour
+        newColourRGB = tuple(int(self._hexToRGB(newColour)[i:i+2], 16) for i in (0, 2, 4))
 
         print(f"newColourRGB: {newColourRGB}")
         return
@@ -32,7 +32,7 @@ class HardwareInterface():
         #Focusing on a particular strip, use the command Fill to make it all a single colour
         #based on decimal code R, G, B. Number can be anything from 255 - 0. Use an RGB Colour
         #Code Chart Website to quickly identify the desired fill colour.
-        pixels.fill(self.currentRGBValue)
+        pixels.fill(self.currentHexValue)
 
 
     def toggleActivation(self, active: bool):
@@ -40,12 +40,32 @@ class HardwareInterface():
         pixels = self.getPixels()
 
         if active:
-            pixels.fill(self.currentRGBValue)
+            pixels.fill(self.currentHexValue)
         else:
-            pixels.fill(self.RGBOffValue)
+            pixels.fill(self.hexOffValue)
 
+
+    def getCurrentStateOfHardware(self) -> dict:
+        
+        pixels = self.getPixels()
+        state = {
+            "active": False,
+            "rgbValue": self.currentHexValue
+        }
+
+        for pixel in pixels:
+            # cast to hex
+            pixel = self._rgbToHex(pixel)
+            if pixel != self.hexOffValue:
+                state["active"] = True
+                break
+            
+        return state
             
 
-            
-            
+    def _hexToRGB(self, hex: str):
+        return tuple(int(hex[i:i+2], 16) for i in (0, 2, 4))
 
+
+    def _rgbToHex(self, rgbTuple: tuple):
+        return '#%02x%02x%02x' % rgbTuple

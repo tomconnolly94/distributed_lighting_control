@@ -9,7 +9,7 @@ import json
 
 # internal dependencies
 from server.controllers.PageServer import serveIndex
-from server.controllers.DataServer import updateColour, toggleActivation
+from server.controllers.DataServer import updateColour, toggleActivation, getCurrentStatesOfSystem
 
 #create app
 app = Flask(__name__, template_folder="client")
@@ -40,7 +40,7 @@ def UpdateColour():
     updateColour(newColour)
     return Response(response="Received",
                     status=200,
-                    mimetype="text/javascript")
+                    mimetype="text/plain")
 
 
 @app.route("/toggleActivation", methods=["GET"])
@@ -50,11 +50,21 @@ def ToggleActivation():
     toggleActivation(activation)
     return Response(response="Received",
                     status=200,
-                    mimetype="text/javascript")
+                    mimetype="text/plain")
 
 
+@app.route("/currentState", methods=["GET"])
+def GetCurrentState():
+    print(f"GetCurrentState request received")
+    workersCurrentStates: 'list[str]' = getCurrentStatesOfSystem()
+    workersCurrentStates: 'list[str]' = {
+        "active": False,
+        "rgbValue": "#00ff00"
+    }
 
-
+    return Response(response=json.dumps(workersCurrentStates),
+                    status=200,
+                    mimetype="application/json")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0")
