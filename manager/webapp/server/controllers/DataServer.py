@@ -6,7 +6,11 @@ import os
 import subprocess
 
 # internal dependencies
-from server.interfaces.WorkerInterface import sendNewColourToWorkers
+from server.interfaces.WorkerInterface import sendNewColourToWorkers, toggleWorkerActivation
 
-def updateColour(newColour):
+def updateColour(newColour: str):
     sendNewColourToWorkers(newColour)
+
+
+def toggleActivation(active: bool):
+    toggleWorkerActivation(active)

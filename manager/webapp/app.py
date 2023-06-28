@@ -9,7 +9,7 @@ import json
 
 # internal dependencies
 from server.controllers.PageServer import serveIndex
-from server.controllers.DataServer import updateColour
+from server.controllers.DataServer import updateColour, toggleActivation
 
 #create app
 app = Flask(__name__, template_folder="client")
@@ -38,6 +38,16 @@ def UpdateColour():
     newColour = request.args.get('colour', default = "#FF0000", type = str)
     print(f"Colour update received, new colour: '{newColour}'")
     updateColour(newColour)
+    return Response(response="Received",
+                    status=200,
+                    mimetype="text/javascript")
+
+
+@app.route("/toggleActivation", methods=["GET"])
+def ToggleActivation():
+    activation = request.args.get('activate', default = False, type = bool)
+    print(f"Toggle activation received, new state: '{activation}'")
+    toggleActivation(activation)
     return Response(response="Received",
                     status=200,
                     mimetype="text/javascript")
