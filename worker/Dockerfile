@@ -21,7 +21,7 @@ RUN mkdir /var/log/media_grab
 RUN chmod 0666 /var/log/media_grab
 
 # expose the port to allow web ui access
-EXPOSE 8081
+EXPOSE 8082
 
 # run entrypoint script
 WORKDIR $WEBAPPDIR
