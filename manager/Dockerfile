@@ -10,9 +10,12 @@ WORKDIR $PROJDIR
 # Copy the current directory contents into the container
 ADD . $PROJDIR
 
+# hack to jump over PEP668
+ENV PIP_BREAK_SYSTEM_PACKAGES 1
+
 # install apt dependencies
 RUN apt-get update
-RUN apt-get install -y python3
+RUN sudo apt install python3
 RUN apt-get install -y python3-pip
 
 # Install pip dependencies
@@ -25,8 +28,8 @@ RUN npm install --prefix $WEBAPPDIR/client
 RUN $WEBAPPDIR/client/node_modules/gulp/bin/gulp.js --gulpfile $WEBAPPDIR/client/build/gulpfile.js build
 
 # make directories that the program requires
-RUN mkdir /var/log/media_grab
-RUN chmod 0666 /var/log/media_grab
+RUN mkdir /var/log/dlc-manager
+RUN chmod 0666 /var/log/dlc-manager
 
 
 # expose the port to allow web ui access

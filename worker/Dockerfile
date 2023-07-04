@@ -17,11 +17,11 @@ RUN apt-get install -y portaudio19-dev python-all-dev
 RUN pip3 install -r requirements.txt
 
 # make directories that the program requires
-RUN mkdir /var/log/media_grab
-RUN chmod 0666 /var/log/media_grab
+RUN mkdir /var/log/dlc-worker
+RUN chmod 0666 /var/log/dlc-worker
 
 # expose the port to allow web ui access
-EXPOSE 8081
+EXPOSE 8082
 
 # run entrypoint script
 WORKDIR $WEBAPPDIR
