@@ -15,7 +15,7 @@ ENV PIP_BREAK_SYSTEM_PACKAGES 1
 
 # install apt dependencies
 RUN apt-get update
-RUN apt install python3
+RUN apt-get install python3
 RUN apt-get install -y python3-pip
 
 # Install pip dependencies
