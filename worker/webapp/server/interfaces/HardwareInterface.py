@@ -13,7 +13,23 @@ class HardwareInterface():
         pass
 
 
+    def fakeGetPixels(self):
+
+        class FakePixels(list):
+            
+            def __init__(self):
+                self.pixels = []
+                self.fill((0,0,0))
+
+            def fill(self, newRGBTuple):
+                for i in range(0, 100):
+                    self.pixels.append(newRGBTuple)
+
+        return FakePixels()
+
+
     def getPixels(self):
+        return self.fakeGetPixels()
         #Initialise a strips variable, provide the GPIO Data Pin
         #utilised and the amount of LED Nodes on strip and brightness (0 to 1 value)
         return neopixel.NeoPixel(board.D18, 55, brightness=1)
@@ -40,9 +56,9 @@ class HardwareInterface():
         pixels = self.getPixels()
 
         if active:
-            pixels.fill(self.currentHexValue)
+            pixels.fill(self._hexToRGB(self.currentHexValue))
         else:
-            pixels.fill(self.hexOffValue)
+            pixels.fill(self._hexToRGB(self.hexOffValue))
 
 
     def getCurrentStateOfHardware(self) -> dict:
@@ -64,6 +80,7 @@ class HardwareInterface():
             
 
     def _hexToRGB(self, hex: str):
+        hex = hex[1:] # strip # char
         return tuple(int(hex[i:i+2], 16) for i in (0, 2, 4))
 
 

@@ -7,7 +7,7 @@
 // //////////////////////////////////////////////////////////////////////
 
 $("#colorPicker").on("input", function(event) {
-	let colour = event.target.value.replace("#", "");
+	let colour = event.target.value
 	console.log(`Colour change event triggered. New colour: ${colour}`);
 
 	axios.get(`/updateColour?colour=${colour}`).then((response) => {
@@ -40,8 +40,6 @@ $('#onOffSwitch').change(function() {
 });
 
 function toggleActivation(activate){
-	console.log(`Toggle activation triggered. New state: ${activate}`);
-
 	axios.get(`/toggleActivation?activate=${activate}`).then((response) => {
 		console.log(`Toggle activation confirmed. New state: ${activate}`);
 	}).catch(function (error) {

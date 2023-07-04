@@ -45,9 +45,10 @@ def UpdateColour():
 
 @app.route("/toggleActivation", methods=["GET"])
 def ToggleActivation():
-    activation = request.args.get('activate', default = False, type = bool)
-    print(f"Toggle activation received, new state: '{activation}'")
-    toggleActivation(activation)
+    activation = request.args.get('activate', default = "False", type = str)
+    activationBool = activation.lower() in ["True", "true"]
+    print(f"Toggle activation received, new state: '{activationBool}'")
+    toggleActivation(activationBool)
     return Response(response="Received",
                     status=200,
                     mimetype="text/plain")
@@ -57,11 +58,7 @@ def ToggleActivation():
 def GetCurrentState():
     print(f"GetCurrentState request received")
     workersCurrentStates: 'list[str]' = getCurrentStatesOfSystem()
-    workersCurrentStates: 'list[str]' = {
-        "active": False,
-        "rgbValue": "#00ff00"
-    }
-
+    
     return Response(response=json.dumps(workersCurrentStates),
                     status=200,
                     mimetype="application/json")

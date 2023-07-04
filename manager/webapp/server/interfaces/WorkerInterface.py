@@ -2,7 +2,7 @@
 
 # external dependencies
 import requests
-from flask import Response
+from requests import Response
 
 
 def sendNewColourToWorkers(newColour):
@@ -10,7 +10,7 @@ def sendNewColourToWorkers(newColour):
 
 
 def toggleWorkerActivation(active: bool):
-    sendRequestToWorkers("toggleActivation", {"active": active})
+    sendRequestToWorkers("toggleActivation", {"activate": active})
 
 
 def getWorkerStates():
@@ -29,11 +29,20 @@ def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
         try:
             url = f"http://{worker_uri}:{port}/{endpointWithQueryParams}"
             print(f"Sending request to: {url}")
-            response = requests.get(url)
-            print(f"Response received for {worker_uri}: {response.json()}")
-            responses[worker_uri] = response
+            response: Response = requests.get(url)
+            print(response.text)
+            if response.headers.get("Content-Type") == "application/json":
+                responseJSON = response.json()
+                print(f"Response received for {worker_uri}: {responseJSON}")
+                responses[worker_uri] = responseJSON
 
         except (requests.exceptions.HTTPError, requests.exceptions.ConnectionError) as error:
             print(f"ERROR: Worker at {worker_uri} is unreachable")
+
+
+    responses["1.1.1.1"] = {
+        "active": False,
+        "rgbValue": "#000000"
+    }    
 
     return responses
