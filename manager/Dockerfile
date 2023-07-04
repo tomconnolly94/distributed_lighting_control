@@ -30,7 +30,7 @@ RUN chmod 0666 /var/log/media_grab
 
 
 # expose the port to allow web ui access
-EXPOSE 8080
+EXPOSE 8081
 
 # run entrypoint script
 #CMD ./entrypoint.sh $WEBAPPDIR
