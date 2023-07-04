@@ -3,13 +3,14 @@
 # external dependencies
 import board
 import neopixel
+import logging
 
 
 class HardwareInterface():
 
     def __init__(self):
-        self.currentHexValue = "#000000"
-        self.hexOffValue = "#000000"
+        self.currentHexValue = "000000"
+        self.hexOffValue = "000000"
         pass
 
 
@@ -37,10 +38,12 @@ class HardwareInterface():
 
     def updateColour(self, newColour):
 
+        logging.info(f"newColourHex: {newColour}")
         self.currentHexValue = newColour
-        newColourRGB = tuple(int(self._hexToRGB(newColour)[i:i+2], 16) for i in (0, 2, 4))
 
-        print(f"newColourRGB: {newColourRGB}")
+        newColourRGB = self._hexToRGB(newColour)
+
+        logging.info(f"newColourRGB: {newColourRGB}")
         return
 
         pixels = self.getPixels()
@@ -80,9 +83,8 @@ class HardwareInterface():
             
 
     def _hexToRGB(self, hex: str):
-        hex = hex[1:] # strip # char
         return tuple(int(hex[i:i+2], 16) for i in (0, 2, 4))
 
 
     def _rgbToHex(self, rgbTuple: tuple):
-        return '#%02x%02x%02x' % rgbTuple
+        return '%02x%02x%02x' % rgbTuple

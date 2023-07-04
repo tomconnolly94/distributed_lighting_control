@@ -7,7 +7,7 @@
 // //////////////////////////////////////////////////////////////////////
 
 $("#colorPicker").on("input", function(event) {
-	let colour = event.target.value
+	let colour = event.target.value.replace("#", "");
 	console.log(`Colour change event triggered. New colour: ${colour}`);
 
 	axios.get(`/updateColour?colour=${colour}`).then((response) => {

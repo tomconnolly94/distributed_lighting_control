@@ -3,6 +3,7 @@
 # external dependencies
 import requests
 from requests import Response
+import logging
 
 
 def sendNewColourToWorkers(newColour):
@@ -22,22 +23,22 @@ def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
     port = 8081
     queryString = "&".join([ f"{key}={value}" for key, value in queryParams.items() ])
     endpointWithQueryParams = f"{endpoint}?{queryString}"
-    print(f"Request being sent to workers: /{endpointWithQueryParams}")
+    logging.info(f"Request being sent to workers: /{endpointWithQueryParams}")
     responses = {}
 
     for worker_uri in worker_uris:
         try:
             url = f"http://{worker_uri}:{port}/{endpointWithQueryParams}"
-            print(f"Sending request to: {url}")
+            logging.info(f"Sending request to: {url}")
             response: Response = requests.get(url)
-            print(response.text)
+            logging.info(response.text)
             if response.headers.get("Content-Type") == "application/json":
                 responseJSON = response.json()
-                print(f"Response received for {worker_uri}: {responseJSON}")
+                logging.info(f"Response received for {worker_uri}: {responseJSON}")
                 responses[worker_uri] = responseJSON
 
         except (requests.exceptions.HTTPError, requests.exceptions.ConnectionError) as error:
-            print(f"ERROR: Worker at {worker_uri} is unreachable")
+            logging.info(f"ERROR: Worker at {worker_uri} is unreachable")
 
 
     responses["1.1.1.1"] = {

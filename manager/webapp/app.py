@@ -6,10 +6,14 @@ from dotenv import load_dotenv
 from os.path import join, dirname
 import os
 import json
+import sys
+import logging
 
 # internal dependencies
 from server.controllers.PageServer import serveIndex
 from server.controllers.DataServer import updateColour, toggleActivation, getCurrentStatesOfSystem
+sys.path.insert(1, '../../')
+from common.controllers import LoggingController
 
 #create app
 app = Flask(__name__, template_folder="client")
@@ -17,6 +21,10 @@ app = Flask(__name__, template_folder="client")
 # load env file
 dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
+
+
+LoggingController.initLogging()
+
 
 def getResponse(errorCode, errorMessage):
     return Response(errorMessage, status=errorCode, mimetype="text/html") 
@@ -35,8 +43,9 @@ def favicon():
 
 @app.route("/updateColour", methods=["GET"])
 def UpdateColour():
-    newColour = request.args.get('colour', default = "#FF0000", type = str)
-    print(f"Colour update received, new colour: '{newColour}'")
+    newColour = request.args.get('colour', default = 'FF0000', type = str)
+
+    logging.info(f"Colour update received, new colour: '{newColour}'")
     updateColour(newColour)
     return Response(response="Received",
                     status=200,
@@ -47,7 +56,7 @@ def UpdateColour():
 def ToggleActivation():
     activation = request.args.get('activate', default = "False", type = str)
     activationBool = activation.lower() in ["True", "true"]
-    print(f"Toggle activation received, new state: '{activationBool}'")
+    logging.info(f"Toggle activation received, new state: '{activationBool}'")
     toggleActivation(activationBool)
     return Response(response="Received",
                     status=200,
@@ -56,9 +65,9 @@ def ToggleActivation():
 
 @app.route("/currentState", methods=["GET"])
 def GetCurrentState():
-    print(f"GetCurrentState request received")
+    logging.info(f"GetCurrentState request received")
     workersCurrentStates: 'list[str]' = getCurrentStatesOfSystem()
-    
+
     return Response(response=json.dumps(workersCurrentStates),
                     status=200,
                     mimetype="application/json")

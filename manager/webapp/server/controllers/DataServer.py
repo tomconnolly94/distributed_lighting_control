@@ -1,6 +1,7 @@
 #!/venv/bin/python
 
 # external dependencies
+import logging
 
 # internal dependencies
 from server.interfaces.WorkerInterface import sendNewColourToWorkers, toggleWorkerActivation, getWorkerStates
@@ -21,7 +22,7 @@ def getCurrentStatesOfSystem():
     # detect inconsistent state and repair it by activating all leds
     stateIsConsistent = all(state["active"] == statesValues[0]["active"] for state in statesValues)
 
-    print("stateIsConsistent: ", stateIsConsistent)
+    logging.info(f"stateIsConsistent: {stateIsConsistent}")
 
     if not stateIsConsistent:
         toggleActivation(True)
