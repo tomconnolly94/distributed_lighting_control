@@ -25,8 +25,8 @@ RUN npm install --prefix $WEBAPPDIR/client
 RUN $WEBAPPDIR/client/node_modules/gulp/bin/gulp.js --gulpfile $WEBAPPDIR/client/build/gulpfile.js build
 
 # make directories that the program requires
-RUN mkdir /var/log/media_grab
-RUN chmod 0666 /var/log/media_grab
+RUN mkdir /var/log/dlc-manager
+RUN chmod 0666 /var/log/dlc-manager
 
 
 # expose the port to allow web ui access
