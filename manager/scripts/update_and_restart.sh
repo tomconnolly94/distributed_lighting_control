@@ -13,10 +13,10 @@ docker stop distributed_lighting_control
 docker container prune -f
 
 # move to project root
-cd $SCRIPTDIR/..
+cd $SCRIPTDIR/../..
 
 # rebuild and restart containers in daemon mode
-docker build -t distributed_lighting_control .
-docker run -p 8080:8080 --name distributed_lighting_control -d distributed_lighting_control:latest
+docker build -t distributed_lighting_control -f manager/Dockerfile .
+docker run -p 8081:8081 --name distributed_lighting_control -d distributed_lighting_control:latest
 
 cd -

@@ -2,13 +2,16 @@
 FROM node:slim
 
 ARG PROJDIR=/proj-dir
-ARG WEBAPPDIR=$PROJDIR/webapp
+ARG MANAGERDIR=/proj-dir/manager
+ARG COMMONDIR=/proj-dir/common
+ARG WEBAPPDIR=$MANAGERDIR/webapp
 
 # Set the working directory to $PROJDIR
 WORKDIR $PROJDIR
 
 # Copy the current directory contents into the container
-ADD . $PROJDIR
+ADD ./manager $PROJDIR/manager
+ADD ./common $PROJDIR/common
 
 # hack to jump over PEP668
 ENV PIP_BREAK_SYSTEM_PACKAGES 1
@@ -19,7 +22,7 @@ RUN apt-get install -y python3
 RUN apt-get install -y python3-pip
 
 # Install pip dependencies
-RUN pip3 install -r ./requirements.txt
+RUN pip3 install -r $MANAGERDIR/requirements.txt
 
 # Install npm dependencies
 RUN npm install --prefix $WEBAPPDIR/client
