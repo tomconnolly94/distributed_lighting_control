@@ -9,7 +9,7 @@ from server.interfaces.WorkerInterface import sendNewColourToWorkers, toggleWork
 from server.test.testUtilities import FakeFile
 
 
-class Test_MediaIndexFileInterface(unittest.TestCase):
+class Test_WorkerInterface(unittest.TestCase):
 
 
     @mock.patch("server.interfaces.WorkerInterface.sendRequestToWorkers")

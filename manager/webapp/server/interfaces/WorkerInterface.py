@@ -4,6 +4,7 @@
 import requests
 from requests import Response
 import logging
+import os
 
 
 def sendNewColourToWorkers(newColour):
@@ -20,7 +21,7 @@ def getWorkerStates():
 
 def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
     worker_uris = ["0.0.0.0"]
-    port = 8081
+    port = os.getenv("WORKER_PORT")
     queryString = "&".join([ f"{key}={value}" for key, value in queryParams.items() ])
     endpointWithQueryParams = f"{endpoint}?{queryString}"
     logging.info(f"Request being sent to workers: /{endpointWithQueryParams}")

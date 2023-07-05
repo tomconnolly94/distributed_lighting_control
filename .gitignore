@@ -72,3 +72,4 @@ pyenv
 Vagrantfile
 
 venv/
+.env

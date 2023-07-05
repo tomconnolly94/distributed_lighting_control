@@ -7,7 +7,7 @@ SCRIPTDIR=$(dirname "$0")
 git pull
 
 # stop the containers
-docker stop distributed_lighting_control
+docker stop distributed_lighting_control_manager
 
 # remove the containers
 docker container prune -f
@@ -16,7 +16,7 @@ docker container prune -f
 cd $SCRIPTDIR/../..
 
 # rebuild and restart containers in daemon mode
-docker build -t distributed_lighting_control -f manager/Dockerfile .
-docker run -p 8081:8081 --name distributed_lighting_control -d distributed_lighting_control:latest
+docker build -t distributed_lighting_control_manager -f manager/Dockerfile .
+docker run -p 8081:8081 --name distributed_lighting_control_manager -d distributed_lighting_control_manager:latest
 
 cd -

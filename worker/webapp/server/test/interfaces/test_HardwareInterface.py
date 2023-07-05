@@ -7,11 +7,11 @@ import mock
 import copy
 
 # internal dependencies
-from server.interfaces.MediaIndexFileInterface import loadMediaFile, removeRecordFromMediaInfoFile, updateRecordInMediaInfoFile, writeNewRecordToMediaInfoFile, writeToMediaInfoRecordsFile
+from server.interfaces.HardwareInterface import loadMediaFile, removeRecordFromMediaInfoFile, updateRecordInMediaInfoFile, writeNewRecordToMediaInfoFile, writeToMediaInfoRecordsFile
 from server.test.testUtilities import FakeFile
 
 
-class Test_MediaIndexFileInterface(unittest.TestCase):
+class Test_HardwareInterface(unittest.TestCase):
 
 
     @mock.patch("builtins.open", create=True)
