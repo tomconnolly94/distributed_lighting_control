@@ -33,4 +33,4 @@ EXPOSE 8082
 
 # run entrypoint script
 WORKDIR $WEBAPPDIR
-CMD ["uwsgi", "app.ini"]
+CMD ["uwsgi", "app-dev.ini"]
