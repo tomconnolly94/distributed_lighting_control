@@ -20,7 +20,7 @@ LED_CHANNEL    = 0       # set to '1' for GPIOs 13, 19, 41, 45 or 53
 class HardwareInterface():
 
     def __init__(self):
-        self.currentHexValue = "000000"
+        self.currentHexValue = "00FF00"
         self.hexOffValue = "000000"
         self.strip = Adafruit_NeoPixel(LED_COUNT, LED_PIN, LED_FREQ_HZ, LED_DMA, LED_INVERT, LED_BRIGHTNESS, LED_CHANNEL)
         self.strip.begin()
