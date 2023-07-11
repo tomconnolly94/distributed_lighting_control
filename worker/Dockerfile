@@ -1,15 +1,15 @@
-# syntax=docker/dockerfile:1
+# pull image
 FROM python:3.10.12-bullseye
 
 ARG PROJDIR=/proj-dir
-ARG MANAGERDIR=/proj-dir/manager
+ARG WORKERDIR=/proj-dir/worker
 ARG COMMONDIR=/proj-dir/common
-ARG WEBAPPDIR=$MANAGERDIR/webapp
+ARG WEBAPPDIR=$WORKERDIR/webapp
 
 WORKDIR $PROJDIR
 
 # Copy the current directory contents into the container
-ADD ./manager $PROJDIR/manager
+ADD ./worker $PROJDIR/worker
 ADD ./common $PROJDIR/common
 
 # hack to jump over PEP668
@@ -17,13 +17,12 @@ ENV PIP_BREAK_SYSTEM_PACKAGES 1
 
 # install apt dependencies
 RUN apt-get update
-RUN apt-get install -y python3
-RUN apt-get install -y python3-pip
-RUN apt-get install -y python-all-dev
+# RUN apt-get install -y python3-pip
+# RUN apt-get install -y python-all-dev
 RUN apt-get install -y portaudio19-dev 
 
 # Install pip dependencies
-RUN pip3 install -r $MANAGERDIR/requirements.txt
+RUN pip3 install -r $WORKERDIR/requirements.txt
 
 # make directories that the program requires
 RUN mkdir /var/log/dlc-worker
@@ -34,4 +33,4 @@ EXPOSE 8082
 
 # run entrypoint script
 WORKDIR $WEBAPPDIR
-CMD ["uwsgi", "app-dev.ini"]
+CMD ["uwsgi", "app.ini"]
