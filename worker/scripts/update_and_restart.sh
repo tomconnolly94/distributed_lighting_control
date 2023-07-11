@@ -17,6 +17,6 @@ cd $SCRIPTDIR/../..
 
 # rebuild and restart containers in daemon mode
 docker build -t distributed_lighting_control_worker -f worker/Dockerfile .
-docker run -p 8082:8082 --name distributed_lighting_control_worker -d distributed_lighting_control_worker:latest
 
+docker run -p 8082:8082 --name distributed_lighting_control_worker --cap-add SYS_RAWIO --device /dev/mem --privileged -d distributed_lighting_control_worker:latest
 cd -
