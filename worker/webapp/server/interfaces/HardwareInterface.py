@@ -1,9 +1,20 @@
 #!/venv/bin/python
 
 # external dependencies
-import board
-import neopixel
 import logging
+import time
+from rpi_ws281x import *
+
+
+# LED strip configuration:
+LED_COUNT      = 300     # Number of LED pixels.
+LED_PIN        = 18      # GPIO pin connected to the pixels (18 uses PWM!).
+#LED_PIN        = 10      # GPIO pin connected to the pixels (10 uses SPI /dev/spidev0.0).
+LED_FREQ_HZ    = 800000  # LED signal frequency in hertz (usually 800khz)
+LED_DMA        = 10      # DMA channel to use for generating a signal (try 10)
+LED_BRIGHTNESS = 65      # Set to 0 for darkest and 255 for brightest
+LED_INVERT     = False   # True to invert the signal (when using NPN transistor level shift)
+LED_CHANNEL    = 0       # set to '1' for GPIOs 13, 19, 41, 45 or 53
 
 
 class HardwareInterface():
@@ -11,72 +22,46 @@ class HardwareInterface():
     def __init__(self):
         self.currentHexValue = "000000"
         self.hexOffValue = "000000"
+        self.strip = Adafruit_NeoPixel(LED_COUNT, LED_PIN, LED_FREQ_HZ, LED_DMA, LED_INVERT, LED_BRIGHTNESS, LED_CHANNEL)
+        self.strip.begin()
         pass
 
 
-    def fakeGetPixels(self):
-
-        class FakePixels(list):
-            
-            def __init__(self):
-                self.pixels = []
-                self.fill((0,0,0))
-
-            def fill(self, newRGBTuple):
-                for i in range(0, 100):
-                    self.pixels.append(newRGBTuple)
-
-        return FakePixels()
-
-
-    def getPixels(self):
-        return self.fakeGetPixels()
-        #Initialise a strips variable, provide the GPIO Data Pin
-        #utilised and the amount of LED Nodes on strip and brightness (0 to 1 value)
-        return neopixel.NeoPixel(board.D18, 55, brightness=1)
+    def colorWipe(self, newColourTuple, wait_ms=50):
+        newCouple = Color(newColourTuple[0], newColourTuple[1], newColourTuple[2])
+        """Wipe color across display a pixel at a time."""
+        for i in range(self.strip.numPixels()):
+            self.strip.setPixelColor(i, newCouple)
+            self.strip.show()
+            time.sleep(wait_ms/1000.0)
 
 
     def updateColour(self, newColour):
-
-        logging.info(f"newColourHex: {newColour}")
-        self.currentHexValue = newColour
-
-        newColourRGB = self._hexToRGB(newColour)
-
-        logging.info(f"newColourRGB: {newColourRGB}")
-        return
-
-        pixels = self.getPixels()
-
-        #Focusing on a particular strip, use the command Fill to make it all a single colour
-        #based on decimal code R, G, B. Number can be anything from 255 - 0. Use an RGB Colour
-        #Code Chart Website to quickly identify the desired fill colour.
-        pixels.fill(self.currentHexValue)
+        self.colorWipe(self._hexToRGB(newColour))
 
 
     def toggleActivation(self, active: bool):
-
-        pixels = self.getPixels()
-
         if active:
-            pixels.fill(self._hexToRGB(self.currentHexValue))
+            self.colorWipe(self._hexToRGB(self.currentHexValue))
         else:
-            pixels.fill(self._hexToRGB(self.hexOffValue))
+            self.colorWipe(self._hexToRGB(self.hexOffValue))
 
 
     def getCurrentStateOfHardware(self) -> dict:
         
-        pixels = self.getPixels()
         state = {
             "active": False,
-            "rgbValue": self.currentHexValue
+            "rgbValue": self.hexOffValue
         }
 
-        for pixel in pixels:
-            # cast to hex
-            pixel = self._rgbToHex(pixel)
+        for pixelId in LED_COUNT:
+            colour = self.strip.getPixelColor(pixelId)
+            colourTuple = (colour.r(), colour.g(), colour.b())
+            pixel = self._rgbToHex(colourTuple)
+
             if pixel != self.hexOffValue:
                 state["active"] = True
+                state["rgbValue"] = self.currentHexValue
                 break
             
         return state
