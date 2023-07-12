@@ -31,17 +31,21 @@ $("#colorPicker").on("input", function(event) {
 
 $('#onOffSwitch').change(function() {
     if (this.checked) {
-		toggleActivation(true); 
-		$("#colorPicker")[0].hidden = false;
+		toggleActivation(true, function(){
+			getCurrentWorkerStates();
+		});
     } else {
-		toggleActivation(false);
+		toggleActivation(false, function(){
+
+		});
 		$("#colorPicker")[0].hidden = true;
     }
 });
 
-function toggleActivation(activate){
+function toggleActivation(activate, successCallback){
 	axios.get(`/toggleActivation?activate=${activate}`).then((response) => {
 		console.log(`Toggle activation confirmed. New state: ${activate}`);
+		successCallback();
 	}).catch(function (error) {
 		if (error.response) {
 			// The request was made and the server responded with a status code
@@ -84,8 +88,12 @@ function getCurrentWorkerStates(){
 }
 
 function applyState(state){
+	console.log("applyState");
+	console.log(state);
+	console.log(state["rgbValue"]);
+	console.log(`#${state["rgbValue"]}`);
 	$('#onOffSwitch')[0].checked = state["active"];
-	$("#colorPicker")[0].value = state["rgbValue"];
+	$("#colorPicker")[0].value = `#${state["rgbValue"]}`;
 	$("#colorPicker")[0].hidden = !state["active"];
 }
 

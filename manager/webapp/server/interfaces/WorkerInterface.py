@@ -21,7 +21,8 @@ def getWorkerStates():
 
 def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
     # worker_uris = ["0.0.0.0"]
-    worker_uris = ["192.168.0.117"]
+    worker_uris = os.getenv("WORK_IP_ADDRESSES").split(",")
+    logging.info(worker_uris)
     port = os.getenv("WORKER_PORT")
     queryString = "&".join([ f"{key}={value}" for key, value in queryParams.items() ])
     endpointWithQueryParams = f"{endpoint}?{queryString}"

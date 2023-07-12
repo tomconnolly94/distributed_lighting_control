@@ -27,7 +27,14 @@ class HardwareInterface():
         pass
 
 
-    def colorWipe(self, newColourTuple, wait_ms=50):
+    def colorWipe(self, newColourTuple=None, wait_ms=10):
+
+        if newColourTuple is None:
+            newColourTuple = self._hexToRGB(self.currentHexValue)
+
+        logging.info(f"HardwareInterface.colorWipe() called with {newColourTuple}")
+        logging.info(f"self.strip {self.strip}")
+        logging.info(f"self.strip.numPixels() {self.strip.numPixels()}")
         newCouple = Color(newColourTuple[0], newColourTuple[1], newColourTuple[2])
         """Wipe color across display a pixel at a time."""
         for i in range(self.strip.numPixels()):
@@ -37,14 +44,18 @@ class HardwareInterface():
 
 
     def updateColour(self, newColour):
-        self.colorWipe(self._hexToRGB(newColour))
+        self.currentHexValue = newColour
+        self.colorWipe()
 
 
     def toggleActivation(self, active: bool):
+        logging.info(f"HardwareInterface.toggleActivation() called with {active}")
         if active:
-            self.colorWipe(self._hexToRGB(self.currentHexValue))
+            logging.info(f"new colour: {self._hexToRGB(self.currentHexValue)}")
+            self.colorWipe()
         else:
             self.colorWipe(self._hexToRGB(self.hexOffValue))
+            logging.info(f"new colour: {self._hexToRGB(self.hexOffValue)}")
 
 
     def getCurrentStateOfHardware(self) -> dict:
@@ -54,9 +65,9 @@ class HardwareInterface():
             "rgbValue": self.hexOffValue
         }
 
-        for pixelId in LED_COUNT:
-            colour = self.strip.getPixelColor(pixelId)
-            colourTuple = (colour.r(), colour.g(), colour.b())
+        for pixelId in range(1, LED_COUNT):
+            colour = self.strip.getPixelColorRGB(pixelId)
+            colourTuple = (colour.r, colour.g, colour.b)
             pixel = self._rgbToHex(colourTuple)
 
             if pixel != self.hexOffValue:
