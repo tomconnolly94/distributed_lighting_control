@@ -33,10 +33,7 @@ class HardwareInterface():
             newColourTuple = self._hexToRGB(self.currentHexValue)
 
         logging.info(f"HardwareInterface.colorWipe() called with {newColourTuple}")
-        logging.info(f"self.strip {self.strip}")
-        logging.info(f"self.strip.numPixels() {self.strip.numPixels()}")
         newCouple = Color(newColourTuple[0], newColourTuple[1], newColourTuple[2])
-        """Wipe color across display a pixel at a time."""
         for i in range(self.strip.numPixels()):
             self.strip.setPixelColor(i, newCouple)
             self.strip.show()
@@ -65,7 +62,7 @@ class HardwareInterface():
             "rgbValue": self.hexOffValue
         }
 
-        for pixelId in range(1, LED_COUNT):
+        for pixelId in range(self.strip.numPixels()):
             colour = self.strip.getPixelColorRGB(pixelId)
             colourTuple = (colour.r, colour.g, colour.b)
             pixel = self._rgbToHex(colourTuple)
