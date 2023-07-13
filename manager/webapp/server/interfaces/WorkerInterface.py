@@ -22,7 +22,7 @@ def getWorkerStates():
 
 
 def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
-    workerUrls = os.getenv("WORK_IP_ADDRESSES").split(",")
+    workerUrls = os.getenv("WORKER_IP_ADDRESSES").split(",")
     logging.info(f"workerUrls: {workerUrls}")
     port = os.getenv("WORKER_PORT")
     queryString = "&".join([ f"{key}={value}" for key, value in queryParams.items() ])
