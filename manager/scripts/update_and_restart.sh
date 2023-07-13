@@ -17,6 +17,6 @@ cd $SCRIPTDIR/../..
 
 # rebuild and restart containers in daemon mode
 docker build -t distributed_lighting_control_manager -f manager/Dockerfile .
-docker run -p 8081:8081 --name distributed_lighting_control_manager -d distributed_lighting_control_manager:latest
+docker run -p 8081:8081 --name distributed_lighting_control_manager --env-file ./my_env -d distributed_lighting_control_manager:latest
 
 cd -
