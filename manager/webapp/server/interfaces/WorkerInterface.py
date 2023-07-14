@@ -26,17 +26,25 @@ def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
     logging.info(f"workerUrls: {workerUrls}")
     port = os.getenv("WORKER_PORT")
     queryString = "&".join([ f"{key}={value}" for key, value in queryParams.items() ])
-    endpointWithQueryParams = f"{endpoint}?{queryString}"
-    logging.info(f"Request being sent to workers: /{endpointWithQueryParams}")
+    if queryParams:
+        endpoint = f"{endpoint}?{queryString}"
+    logging.info(f"Request being sent to workers: /{endpoint}")
     responses = {}
+    requests = []
 
-    requests = (grequests.get(f"http://{workerUrl}:{port}/{endpointWithQueryParams}") for workerUrl in workerUrls)
+    for workerUrl in workerUrls:
+        print(f"Request sent to http://{workerUrl}:{port}/{endpoint}")
+        requests.append(grequests.get(f"http://{workerUrl}:{port}/{endpoint}"))
+
     responses = grequests.map(requests)
 
     logging.info(f"Received {len(responses)} responses.")
     labelledResponses = {}
 
     for response in responses:
+        
+        if not response: # dont process None responses
+            continue
 
         workerIpAddr = capturedGroups = re.findall("http:\/\/(\d{0,3}\.\d{0,3}\.\d{0,3}\.\d{0,3}):.*", response.request.url)
 
