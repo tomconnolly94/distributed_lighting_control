@@ -28,7 +28,7 @@ WORKER_IP_ADDRESSES=192.168.0.117,192.168.0.118
 
 #### Worker ####
 
-* `cd` to `manager/scripts`
+* `cd` to `worker/scripts`
 * run `./update_and_restart.sh`
 
 ### Who do I talk to? ###
