@@ -33,7 +33,7 @@ def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
     requests = []
 
     for workerUrl in workerUrls:
-        print(f"Request sent to http://{workerUrl}:{port}/{endpoint}")
+        logging.info(f"Request sent to http://{workerUrl}:{port}/{endpoint}")
         requests.append(grequests.get(f"http://{workerUrl}:{port}/{endpoint}"))
 
     responses = grequests.map(requests)

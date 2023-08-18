@@ -22,12 +22,15 @@ def getCurrentStatesOfSystem():
     # detect inconsistent state and repair it by activating all leds
     stateIsConsistent = all(state["active"] == statesValues[0]["active"] for state in statesValues)
 
-    logging.info(f"stateIsConsistent: {stateIsConsistent}")
+    logging.info(f"StateIsConsistent: {stateIsConsistent}")
+    logging.info(f"Worker states: {statesValues}")
 
-    if not stateIsConsistent:
-        toggleActivation(True)
-        workersCurrentStates = getWorkerStates()
-        statesValues = list(workersCurrentStates.values())
+    # if not stateIsConsistent:
+    #     toggleActivation(True)
+    #     workersCurrentStates = getWorkerStates()
+    #     statesValues = list(workersCurrentStates.values())
 
     # all workers should be synchronised now so returning the first result represents every worker
+    if len(statesValues) < 1:
+        return None
     return statesValues[0]
