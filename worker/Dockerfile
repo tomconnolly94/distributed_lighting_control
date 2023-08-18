@@ -1,5 +1,6 @@
 # pull image
-FROM python:3.10.12-bullseye
+#FROM python:3.7-bullseye
+FROM python:3
 
 ARG PROJDIR=/proj-dir
 ARG WORKERDIR=/proj-dir/worker
@@ -16,7 +17,7 @@ ADD ./common $PROJDIR/common
 ENV PIP_BREAK_SYSTEM_PACKAGES 1
 
 # install apt dependencies
-RUN apt-get update
+RUN apt-get -y update
 # RUN apt-get install -y python3-pip
 # RUN apt-get install -y python-all-dev
 RUN apt-get install -y portaudio19-dev 
