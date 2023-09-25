@@ -1,5 +1,4 @@
 # pull image
-#FROM python:3.7-bullseye
 FROM python:3
 
 ARG PROJDIR=/proj-dir
@@ -11,14 +10,7 @@ ENV PIP_BREAK_SYSTEM_PACKAGES 1
 
 # install apt dependencies
 RUN apt-get -y update
-RUN apt-get install -y portaudio19-dev 
-
-# Install pip dependencies
-#RUN pip3 install -r $WORKERDIR/requirements.txt
-
-# make directories that the program requires
-#RUN mkdir /var/log/dlc-worker
-#RUN chmod 0666 /var/log/dlc-worker
+RUN apt-get install -y portaudio19-dev
 
 # run entrypoint script
 WORKDIR $WEBAPPDIR
