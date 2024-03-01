@@ -21,6 +21,10 @@ div.container {
     max-width: inherit;
 }
 
+body {
+    background-color: black;
+}
+
 /* general styles */
 
 
@@ -29,6 +33,7 @@ div.container {
 
 #titlePanel{
     margin: 10px;
+    color: white;
 }
 
 #titlePanel > h1{
@@ -39,6 +44,15 @@ div.container {
 
 /* inputPanel styles */
 
+#inputPanel {
+    background-color: black;
+    border: 1px solid white;
+}
+
+#inputPanel > h2 {
+    color:white;
+}
+
 #colorPicker{
     width: 100%;
     margin: 10px 0px;
@@ -46,7 +60,13 @@ div.container {
 }
 
 #activationToggleContainer{
-    padding-left: 40%
+    padding-left: 40%;
+
+    label {
+        color: white;
+    }
 }
+
+
 
 /* inputPanel styles */
