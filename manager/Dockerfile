@@ -33,7 +33,7 @@ RUN $WEBAPPDIR/client/node_modules/gulp/bin/gulp.js --gulpfile $WEBAPPDIR/client
 RUN pip3 install -r $MANAGERDIR/requirements-dev.txt
 
 # unit testing
-RUN cd webapp; python3 -m unittest discover -s server/test/
+RUN cd manager/webapp; python3 -m unittest discover -s server/test/
 
 # uninstall test dependencies
 RUN pip3 install -r $MANAGERDIR/requirements-dev.txt
