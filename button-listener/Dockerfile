@@ -5,6 +5,8 @@ ARG PROJDIR=/proj-dir
 
 WORKDIR $PROJDIR
 
+ADD ./button-listener
+
 # hack to jump over PEP668
 ENV PIP_BREAK_SYSTEM_PACKAGES 1
 

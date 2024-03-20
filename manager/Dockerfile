@@ -23,14 +23,23 @@ RUN apt-get install -y python3-pip
 RUN apt-get install -y python3-dev
 RUN apt-get install -y libffi-dev
 
-# Install pip dependencies
-RUN pip3 install -r $MANAGERDIR/requirements.txt
-
 # Install npm dependencies
 RUN npm install --prefix $WEBAPPDIR/client
 
 # run frontend static file build
 RUN $WEBAPPDIR/client/node_modules/gulp/bin/gulp.js --gulpfile $WEBAPPDIR/client/build/gulpfile.js build
+
+# install test dependencies
+RUN pip3 install -r $MANAGERDIR/requirements-dev.txt
+
+# unit testing
+RUN cd webapp; python3 -m unittest discover -s server/test/
+
+# uninstall test dependencies
+RUN pip3 install -r $MANAGERDIR/requirements-dev.txt
+
+# install prod dependencies
+RUN pip3 install -r $MANAGERDIR/requirements.txt
 
 # make directories that the program requires
 RUN mkdir /var/log/dlc-manager
