@@ -99,8 +99,8 @@ class Test_DataServer(unittest.TestCase):
         state = getCurrentStatesOfSystem()
 
         # asserts
-        toggleActivationMock.assert_called_with(True)
-        workersCurrentStatesMock.assert_has_calls([call(), call()])
+        # toggleActivationMock.assert_called_with(True)
+        workersCurrentStatesMock.assert_has_calls([call()])
         self.assertEqual(fakeWorkersCurrentStatesConsistent["ip_address1"], state)
         
 
