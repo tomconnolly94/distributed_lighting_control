@@ -9,9 +9,6 @@ git pull
 # stop the containers
 docker stop distributed_lighting_control_manager
 
-# remove the containers
-docker container prune -f
-
 # move to project root
 cd $SCRIPTDIR/../..
 
