@@ -22,8 +22,10 @@ RUN apt-get -y update
 # RUN apt-get install -y python-all-dev
 RUN apt-get install -y portaudio19-dev 
 
+RUN pip install --upgrade pip
+
 # Install pip dependencies
-RUN pip3 install -r $WORKERDIR/requirements.txt
+RUN pip install -r $WORKERDIR/requirements.txt
 
 # make directories that the program requires
 RUN mkdir /var/log/dlc-worker
