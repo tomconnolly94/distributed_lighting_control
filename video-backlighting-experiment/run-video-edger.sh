@@ -1,0 +1,1 @@
+sudo venv/bin/python video-edger.py -c
