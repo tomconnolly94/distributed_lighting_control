@@ -13,6 +13,7 @@ import cv2
 
 # LED strip configuration:
 LED_COUNT          = 217     # Number of LED pixels.
+LED_COUNT          = 60     # Number of LED pixels.
 LED_PIN            = 18      # GPIO pin connected to the pixels (18 uses PWM!).
 #LED_PIN           = 10      # GPIO pin connected to the pixels (10 uses SPI /dev/spidev0.0).
 LED_FREQ_HZ        = 800000  # LED signal frequency in hertz (usually 800khz)
@@ -24,8 +25,18 @@ TOP_SIDE_LENGTH    = 68 # 24
 RIGHT_SIDE_LENGTH  = 39 # 7
 BOTTOM_SIDE_LENGTH = 71 # 22
 LEFT_SIDE_LENGTH   = 39 # 7
+
+TOP_SIDE_LENGTH    = 24
+RIGHT_SIDE_LENGTH  = 7
+BOTTOM_SIDE_LENGTH = 22
+LEFT_SIDE_LENGTH   = 7
 debug = False
 
+
+# unused but can be developed into terminal led square
+def printRedXToTerminal():
+    #print('\033[38;2;Rvalue;Gvalue;BvaluemX\033[0m')
+    print('\033[38;2;255;0;0mX\033[0m')
 
 def writeColoursToLedStripEdges(strip, colourEdgeList):
 
@@ -59,18 +70,6 @@ def mapColourListsToLedStripEdgeLengths(colourEdgeList):
     leftSelectorNumber = colourEdgeListsLengthLeftRight/LEFT_SIDE_LENGTH
     colourEdgeList[3] = [item for index, item in enumerate(colourEdgeList[3]) if index % leftSelectorNumber < 1]
 
-    print(f"colourEdgeListsLengthTopBottom: {colourEdgeListsLengthTopBottom}")
-    print(f"colourEdgeListsLengthLeftRight: {colourEdgeListsLengthLeftRight}")
-
-    print(f"math.ceil(colourEdgeListsLengthTopBottom/TOP_SIDE_LENGTH): math.ceil({colourEdgeListsLengthTopBottom}/{TOP_SIDE_LENGTH})")
-    print(f"math.ceil(colourEdgeListsLengthTopBottom/BOTTOM_SIDE_LENGTH): math.ceil({colourEdgeListsLengthTopBottom}/{BOTTOM_SIDE_LENGTH})")
-
-    print(f"topSelectorNumber: {topSelectorNumber}")
-    print(f"bottomSelectorNumber: {topSelectorNumber}")
-
-    print(f"topPixelNum: {len(colourEdgeList[0])}")
-    print(f"bottomPixelNum: {len(colourEdgeList[2])}")
-
     return colourEdgeList
 
 
@@ -85,14 +84,9 @@ def extractColoursFromSide(frame, xStart, xEnd, yStart, yEnd):
     yJump = math.floor(yEnd / 100)
     # yJump = 1
     yIndexesToTraverse = [yStart] if yEnd - yStart == 1 else range(yStart, yEnd, yJump)
-    if debug:
-        print(f"new side")
     # get side of pixels
     for x in xIndexesToTraverse:
         for y in yIndexesToTraverse:
-
-            if debug:
-                print(f"frame[rowNum, colNum]: {y, x}")
             r, g, b = frame[y, x]
             colourList.append([int(b),int(g),int(r)])
 
@@ -101,9 +95,16 @@ def extractColoursFromSide(frame, xStart, xEnd, yStart, yEnd):
 
 def findFirstRowOfColour(frame):
 
+    columnIndex = int(len(frame[0]) / 2)
+
     for pixelRowIndex, pixelRow in enumerate(frame):
-	if pixelRow[0] == [0, 0, 0]:
-            return pixelRowIndex
+        # print(pixelRow[:10])
+        if pixelRowIndex > (len(frame) / 2): # exit if we dont find a colourful row of pixels by 25% down the screen
+            print(f"findFirstRowOfColour past 50% pixelRowIndex: {pixelRowIndex}")
+
+            return 0
+        if all(pixel > 20 for pixel in list(pixelRow[columnIndex])):
+            return pixelRowIndex + 1
 
 
 def extractColoursFromFrame(frame):
@@ -114,12 +115,16 @@ def extractColoursFromFrame(frame):
     height = len(frame)
     width = len(frame[0])
 
+    topFirstColourPixelRowIndex = findFirstRowOfColour(frame)
+
+
     if debug:
         print(f"width: {width}")
         print(f"height: {height}")
-        print(f"extractColoursFromSide")
+        print(f"topFirstColourPixelRowIndex: {topFirstColourPixelRowIndex}")
+
     edgeColours = [
-        extractColoursFromSide(frame, 0, width, 0, 1), # top edge
+        extractColoursFromSide(frame, 0, width, topFirstColourPixelRowIndex, topFirstColourPixelRowIndex + 1), # top edge
         extractColoursFromSide(frame, width - 1, width, 0, height), # right edge
         extractColoursFromSide(frame, 0, width, height - 1, height)[::-1], # bottom edge
         extractColoursFromSide(frame, 0, 1, 0, height)[::-1] # left edge
@@ -130,8 +135,8 @@ def extractColoursFromFrame(frame):
 
 def runFullVideoExtraction(strip):
 
-    # cap = cv2.VideoCapture("./videos/test-3.mp4")
-    cap = cv2.VideoCapture(0)
+    cap = cv2.VideoCapture("./videos/test-video-black-bars.mp4")
+    # cap = cv2.VideoCapture(0)
     print(cap.isOpened())
     cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
