@@ -7,13 +7,19 @@ from rpi_ws281x import *
 import argparse
 from PIL import Image
 import cv2
+# light mocking  
+import turtle
 
 # internal dependencies
 
 
 # LED strip configuration:
-LED_COUNT          = 217     # Number of LED pixels.
-LED_COUNT          = 60     # Number of LED pixels.
+TOP_SIDE_LENGTH    = 24
+RIGHT_SIDE_LENGTH  = 7
+BOTTOM_SIDE_LENGTH = 22
+LEFT_SIDE_LENGTH   = 7
+# LED_COUNT          = 217     # Number of LED pixels.
+LED_COUNT          = TOP_SIDE_LENGTH + RIGHT_SIDE_LENGTH + BOTTOM_SIDE_LENGTH + LEFT_SIDE_LENGTH     # Number of LED pixels.
 LED_PIN            = 18      # GPIO pin connected to the pixels (18 uses PWM!).
 #LED_PIN           = 10      # GPIO pin connected to the pixels (10 uses SPI /dev/spidev0.0).
 LED_FREQ_HZ        = 800000  # LED signal frequency in hertz (usually 800khz)
@@ -21,22 +27,75 @@ LED_DMA            = 10      # DMA channel to use for generating a signal (try 1
 LED_BRIGHTNESS     = 200 # 65      # Set to 0 for darkest and 255 for brightest
 LED_INVERT         = False   # True to invert the signal (when using NPN transistor level shift)
 LED_CHANNEL        = 0       # set to '1' for GPIOs 13, 19, 41, 45 or 53
-TOP_SIDE_LENGTH    = 68 # 24
-RIGHT_SIDE_LENGTH  = 39 # 7
-BOTTOM_SIDE_LENGTH = 71 # 22
-LEFT_SIDE_LENGTH   = 39 # 7
+# TOP_SIDE_LENGTH    = 68 # 24
+# RIGHT_SIDE_LENGTH  = 39 # 7
+# BOTTOM_SIDE_LENGTH = 71 # 22
+# LEFT_SIDE_LENGTH   = 39 # 7
 
-TOP_SIDE_LENGTH    = 24
-RIGHT_SIDE_LENGTH  = 7
-BOTTOM_SIDE_LENGTH = 22
-LEFT_SIDE_LENGTH   = 7
 debug = False
+useTestLeds = True
 
 
-# unused but can be developed into terminal led square
-def printRedXToTerminal():
-    #print('\033[38;2;Rvalue;Gvalue;BvaluemX\033[0m')
-    print('\033[38;2;255;0;0mX\033[0m')
+window = turtle.Screen()
+window.colormode(255)
+
+
+window.setup(800, 300)
+# this is the background where the turtle will move
+window.bgcolor("white") # the color of the window
+
+
+def drawLedSquare(edgeColours):
+
+    flattenedEdgeColours = [i for s in edgeColours for i in s]
+
+
+    ledSquareTurtle = turtle.Turtle()
+    ledSquareTurtle.shape("turtle")
+    ledSquareTurtle.color("white") # default
+    ledSquareTurtle.speed(10) # default
+    ledSquareTurtle.hideturtle() # default
+    turtle.tracer(0, 0)
+    edgeColourIndex = 0
+    turtleJumpSize = 25
+
+    # set start position so drawing is centred
+
+    ledSquareTurtle.penup()
+    ledSquareTurtle.setx(-TOP_SIDE_LENGTH*turtleJumpSize/2)
+    ledSquareTurtle.sety(LEFT_SIDE_LENGTH*turtleJumpSize/2)
+    ledSquareTurtle.pendown()
+    turtle.update()
+        
+        
+    for ledIndex in range(TOP_SIDE_LENGTH):
+        ledSquareTurtle.color(flattenedEdgeColours[edgeColourIndex])
+        edgeColourIndex += 1
+        ledSquareTurtle.forward(turtleJumpSize)
+    ledSquareTurtle.right(90) # turn right
+
+    for ledIndex in range(RIGHT_SIDE_LENGTH):
+        ledSquareTurtle.color(flattenedEdgeColours[edgeColourIndex])
+        edgeColourIndex += 1
+        ledSquareTurtle.forward(turtleJumpSize)
+    ledSquareTurtle.right(90) # turn right
+
+    for ledIndex in range(BOTTOM_SIDE_LENGTH):
+        ledSquareTurtle.color(flattenedEdgeColours[edgeColourIndex])
+        edgeColourIndex += 1
+        ledSquareTurtle.forward(turtleJumpSize)
+    ledSquareTurtle.right(90) # turn right
+
+    for ledIndex in range(LEFT_SIDE_LENGTH):
+        ledSquareTurtle.color(flattenedEdgeColours[edgeColourIndex])
+        edgeColourIndex += 1
+        ledSquareTurtle.forward(turtleJumpSize)
+
+    turtle.update()
+    time.sleep(.1)
+
+    ledSquareTurtle.clear()
+
 
 def writeColoursToLedStripEdges(strip, colourEdgeList):
 
@@ -51,6 +110,8 @@ def writeColoursToLedStripEdges(strip, colourEdgeList):
         strip.setPixelColor(index, Color(item[0], item[1], item[2]))
 
     strip.show()
+
+
 
 
 def mapColourListsToLedStripEdgeLengths(colourEdgeList):
@@ -103,7 +164,35 @@ def findFirstRowOfColour(frame):
             print(f"findFirstRowOfColour past 50% pixelRowIndex: {pixelRowIndex}")
 
             return 0
-        if all(pixel > 20 for pixel in list(pixelRow[columnIndex])):
+        
+        for pixel in list(pixelRow[columnIndex]):
+            print(f"pixel: {pixel}")
+
+
+
+        if all(pixel > 1 for pixel in list(pixelRow[columnIndex])):
+            return pixelRowIndex + 1
+
+
+def findLastRowOfColour(frame):
+
+    columnIndex = int(len(frame[0]) / 2)
+
+    list(frame).reverse()
+
+    for pixelRowIndex, pixelRow in enumerate(frame):
+        # print(pixelRow[:10])
+        if pixelRowIndex > (len(frame) / 2): # exit if we dont find a colourful row of pixels by 25% down the screen
+            print(f"findFirstRowOfColour past 50% pixelRowIndex: {pixelRowIndex}")
+
+            return 0
+        
+        for pixel in list(pixelRow[columnIndex]):
+            print(f"pixel: {pixel}")
+
+
+
+        if all(pixel > 1 for pixel in list(pixelRow[columnIndex])):
             return pixelRowIndex + 1
 
 
@@ -116,6 +205,7 @@ def extractColoursFromFrame(frame):
     width = len(frame[0])
 
     topFirstColourPixelRowIndex = findFirstRowOfColour(frame)
+    bottomLastColourPixelRowIndex = findLastRowOfColour(frame)
 
 
     if debug:
@@ -126,14 +216,14 @@ def extractColoursFromFrame(frame):
     edgeColours = [
         extractColoursFromSide(frame, 0, width, topFirstColourPixelRowIndex, topFirstColourPixelRowIndex + 1), # top edge
         extractColoursFromSide(frame, width - 1, width, 0, height), # right edge
-        extractColoursFromSide(frame, 0, width, height - 1, height)[::-1], # bottom edge
+        extractColoursFromSide(frame, 0, width, bottomLastColourPixelRowIndex - 1, bottomLastColourPixelRowIndex)[::-1], # bottom edge
         extractColoursFromSide(frame, 0, 1, 0, height)[::-1] # left edge
     ]
 
     return edgeColours
 
 
-def runFullVideoExtraction(strip):
+def runFullVideoExtraction():
 
     cap = cv2.VideoCapture("./videos/test-video-black-bars.mp4")
     # cap = cv2.VideoCapture(0)
@@ -149,7 +239,24 @@ def runFullVideoExtraction(strip):
         if ret:
             edgeColours = extractColoursFromFrame(frame)
             edgeColours = mapColourListsToLedStripEdgeLengths(edgeColours)
-            writeColoursToLedStripEdges(strip, edgeColours)
+            
+            if useTestLeds:
+                drawLedSquare(edgeColours=edgeColours)
+            else:
+                # Create NeoPixel object with appropriate configuration.
+                strip = Adafruit_NeoPixel(LED_COUNT, LED_PIN, LED_FREQ_HZ, LED_DMA, LED_INVERT, LED_BRIGHTNESS, LED_CHANNEL)
+                # Intialize the library (must be called once before other functions).
+                strip.begin()
+
+                try:
+                    writeColoursToLedStripEdges(strip, edgeColours)
+
+                    colorWipe(strip, Color(0,0,0), 10)
+                
+                except KeyboardInterrupt:
+                    colorWipe(strip, Color(0,0,0), 10)
+
+                        
             # time.sleep(5)
         else: 
             break
@@ -171,28 +278,9 @@ def colorWipe(strip, color, wait_ms=50):
 
 
 def main():
-    # Process arguments
-    parser = argparse.ArgumentParser()
-    parser.add_argument('-c', '--clear', action='store_true', help='clear the display on exit')
-    args = parser.parse_args()
+    print('Press Ctrl-C to quit.')
 
-    # Create NeoPixel object with appropriate configuration.
-    strip = Adafruit_NeoPixel(LED_COUNT, LED_PIN, LED_FREQ_HZ, LED_DMA, LED_INVERT, LED_BRIGHTNESS, LED_CHANNEL)
-    # Intialize the library (must be called once before other functions).
-    strip.begin()
-
-    print ('Press Ctrl-C to quit.')
-    if not args.clear:
-        print('Use "-c" argument to clear LEDs on exit')
-
-    try:
-        runFullVideoExtraction(strip)
-
-        colorWipe(strip, Color(0,0,0), 10)
-    
-    except KeyboardInterrupt:
-        if args.clear:
-            colorWipe(strip, Color(0,0,0), 10)
+    runFullVideoExtraction()
 
 
 
