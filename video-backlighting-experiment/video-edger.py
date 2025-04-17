@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 
 # external dependencies
+import os, sys
 import time
 import math
 from rpi_ws281x import *
-import argparse
-from PIL import Image
+from dotenv import load_dotenv
 import cv2
 # light mocking  
 import turtle
@@ -14,10 +14,14 @@ import turtle
 
 
 # LED strip configuration:
-TOP_SIDE_LENGTH    = 24
-RIGHT_SIDE_LENGTH  = 7
-BOTTOM_SIDE_LENGTH = 22
-LEFT_SIDE_LENGTH   = 7
+# TOP_SIDE_LENGTH    = 68 # 24
+# RIGHT_SIDE_LENGTH  = 39 # 7
+# BOTTOM_SIDE_LENGTH = 71 # 22
+# LEFT_SIDE_LENGTH   = 39 # 7
+TOP_SIDE_LENGTH    = 0
+RIGHT_SIDE_LENGTH  = 0
+BOTTOM_SIDE_LENGTH = 0
+LEFT_SIDE_LENGTH   = 0
 # LED_COUNT          = 217     # Number of LED pixels.
 LED_COUNT          = TOP_SIDE_LENGTH + RIGHT_SIDE_LENGTH + BOTTOM_SIDE_LENGTH + LEFT_SIDE_LENGTH     # Number of LED pixels.
 LED_PIN            = 18      # GPIO pin connected to the pixels (18 uses PWM!).
@@ -27,10 +31,6 @@ LED_DMA            = 10      # DMA channel to use for generating a signal (try 1
 LED_BRIGHTNESS     = 200 # 65      # Set to 0 for darkest and 255 for brightest
 LED_INVERT         = False   # True to invert the signal (when using NPN transistor level shift)
 LED_CHANNEL        = 0       # set to '1' for GPIOs 13, 19, 41, 45 or 53
-# TOP_SIDE_LENGTH    = 68 # 24
-# RIGHT_SIDE_LENGTH  = 39 # 7
-# BOTTOM_SIDE_LENGTH = 71 # 22
-# LEFT_SIDE_LENGTH   = 39 # 7
 
 debug = False
 useTestLeds = True
@@ -222,19 +222,37 @@ def extractColoursFromFrame(frame):
 
     return edgeColours
 
+def loadEnvVars():
+    global TOP_SIDE_LENGTH
+    global RIGHT_SIDE_LENGTH
+    global BOTTOM_SIDE_LENGTH
+    global LEFT_SIDE_LENGTH
+
+    TOP_SIDE_LENGTH=int(os.getenv('TOP_SIDE_LENGTH'))
+    RIGHT_SIDE_LENGTH=int(os.getenv('RIGHT_SIDE_LENGTH'))
+    BOTTOM_SIDE_LENGTH=int(os.getenv('BOTTOM_SIDE_LENGTH'))
+    LEFT_SIDE_LENGTH=int(os.getenv('LEFT_SIDE_LENGTH'))
 
 def runFullVideoExtraction():
 
-    cap = cv2.VideoCapture("./videos/test-video-black-bars.mp4")
-    # cap = cv2.VideoCapture(0)
-    print(cap.isOpened())
+    load_dotenv()
+    loadEnvVars()
+    captureSource = f"{os.getenv('CAPTURE_SOURCE')}"
+
+    print(f"Program started. captureSource={captureSource}")
+
+    cap = cv2.VideoCapture(captureSource)
     cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+    if not cap.isOpened():
+        print(f"captureSource={captureSource} failed to open.")
+        sys.exit()
+
 
     while(True): 
         
         # reading from frame 
         ret, frame = cap.read()
-        # print(f"Frame read")
 
         if ret:
             edgeColours = extractColoursFromFrame(frame)
@@ -255,17 +273,11 @@ def runFullVideoExtraction():
                 
                 except KeyboardInterrupt:
                     colorWipe(strip, Color(0,0,0), 10)
-
-                        
-            # time.sleep(5)
         else: 
             break
 
-        # break # do one frame for now
-
     cap.release() 
-    cv2.destroyAllWindows() 
-    pass
+    cv2.destroyAllWindows()
 
 
 # Define functions which animate LEDs in various ways.
@@ -283,7 +295,5 @@ def main():
     runFullVideoExtraction()
 
 
-
-# Main program logic follows:
 if __name__ == '__main__':
     main()
