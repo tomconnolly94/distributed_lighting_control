@@ -303,7 +303,8 @@ def runFullVideoExtraction():
                     colorWipe(strip, Color(0, 0, 0), 10)
             else:
                 print(
-                    f"ENVIRONMENT env variable={environment} not recognised, please set to 'development' or 'production' in .env file"
+                    f"ENVIRONMENT env variable={environment} not recognised, please "
+                    "set to 'development' or 'production' in .env file"
                 )
         else:
             break
