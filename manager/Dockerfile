@@ -1,5 +1,5 @@
-# Use the node base image
-FROM node:slim
+# use the node base image
+FROM node:22
 
 ARG PROJDIR=/proj-dir
 ARG MANAGERDIR=/proj-dir/manager
