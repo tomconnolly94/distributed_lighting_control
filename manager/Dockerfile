@@ -36,7 +36,7 @@ RUN pip3 install -r $MANAGERDIR/requirements-dev.txt
 RUN cd manager/webapp; python3 -m unittest discover -s server/test/
 
 # uninstall test dependencies
-RUN pip3 uninstall -r -y $MANAGERDIR/requirements-dev.txt
+RUN pip3 uninstall -y -r $MANAGERDIR/requirements-dev.txt
 
 # install prod dependencies
 RUN pip3 install -r $MANAGERDIR/requirements.txt
