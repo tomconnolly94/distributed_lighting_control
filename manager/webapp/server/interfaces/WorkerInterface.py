@@ -38,6 +38,8 @@ def sendRequestToWorkers(endpoint: str, queryParams: dict = {}):
 
     responses = grequests.map(requests)
 
+    # todo: fix -18, this doesnt work because multiple different endpoints use this
+    # need to use a slice with delim="/" and access by index
     successfulResponseHosts = [
         response.request.url[7:][:-18] for response in responses if response
     ]

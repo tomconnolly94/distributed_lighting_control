@@ -91,11 +91,12 @@ class HardwareInterface:
 
         logging.info(f"getCurrentStateOfHardware called")
         pixelValues = self._getPixelValues()
+        logging.info(f"pixelValues={pixelValues}")
 
         mostCommonPixelValue = max(set(pixelValues), key=pixelValues.count)
         numOfDifferentPixelValues = len(set(pixelValues))
         systemIsOn = mostCommonPixelValue != self.hexOffValue
-        self.currentHexValue = mostCommonPixelValue if systemIsOn else self.hexOffValue
+        # self.currentHexValue = mostCommonPixelValue if systemIsOn else self.hexOffValue
 
         if numOfDifferentPixelValues > 1:
             logging.info(
