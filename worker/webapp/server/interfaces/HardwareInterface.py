@@ -3,10 +3,11 @@
 # external dependencies
 import logging
 import time
+import os
 from rpi_ws281x import *
 
 # LED strip configuration:
-LED_COUNT = 300  # Number of LED pixels.
+LED_COUNT = os.getenv("LED_COUNT", 300)  # Number of LED pixels.
 LED_PIN = 18  # GPIO pin connected to the pixels (18 uses PWM!).
 # LED_PIN        = 10      # GPIO pin connected to the pixels (10 uses SPI /dev/spidev0.0).
 LED_FREQ_HZ = 800000  # LED signal frequency in hertz (usually 800khz)
@@ -58,12 +59,16 @@ class HardwareInterface:
                 LED_BRIGHTNESS,
                 LED_CHANNEL,
             )
+            logging.info(
+                f"Adafruit_NeoPixel initialised with LED_COUNT={LED_COUNT} "
+                f"LED_PIN={LED_PIN} LED_FREQ_HZ={LED_FREQ_HZ} LED_DMA={LED_DMA} "
+                f"LED_INVERT={LED_INVERT} LED_BRIGHTNESS={LED_BRIGHTNESS} LED_CHANNEL={LED_CHANNEL}"
+            )
 
         self.strip.begin()
 
-
     def colorWipe(self, newColourTuple=None, wait_ms=5):
-        
+
         if newColourTuple is None:
             newColourTuple = self._hexToRGB(self.currentHexValue)
 
@@ -80,15 +85,26 @@ class HardwareInterface:
         self.colorWipe()
 
     def toggleActivation(self, active: bool):
-        newColour = self._hexToRGB(self.currentHexValue) if active else self._hexToRGB(self.hexOffValue)
-        logging.info(f"HardwareInterface.toggleActivation({active}) called, new colour={newColour}")
+        newColour = (
+            self._hexToRGB(self.currentHexValue)
+            if active
+            else self._hexToRGB(self.hexOffValue)
+        )
+        logging.info(
+            f"HardwareInterface.toggleActivation({active}) called, new colour={newColour}"
+        )
         self.colorWipe(newColour)
 
     def getCurrentStateOfHardware(self) -> dict:
 
         firstPixelValue = self._getPixelValues()[0]
-        state = {"active": firstPixelValue != self.hexOffValue, "rgbValue": firstPixelValue}
-        logging.info(f"HardwareInterface.getCurrentStateOfHardware returning with state={state}")
+        state = {
+            "active": firstPixelValue != self.hexOffValue,
+            "rgbValue": firstPixelValue,
+        }
+        logging.info(
+            f"HardwareInterface.getCurrentStateOfHardware returning with state={state}"
+        )
 
         return state
 

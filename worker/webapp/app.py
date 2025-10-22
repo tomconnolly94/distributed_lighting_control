@@ -5,6 +5,13 @@ from flask import Flask, request, Response
 import json
 import sys
 import logging
+import os
+
+# importing necessary functions from dotenv library
+from dotenv import load_dotenv
+
+# loading variables from .env file
+load_dotenv()
 
 # internal dependencies
 from server.interfaces.HardwareInterface import HardwareInterface
@@ -17,7 +24,6 @@ LoggingController.initLogging()
 # create app
 app = Flask(__name__)
 hardwareInterface = HardwareInterface()  # create the stateful hardware interface
-
 
 
 @app.after_request

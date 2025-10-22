@@ -1,6 +1,6 @@
 # pull image
 #FROM python:3.7-bullseye
-FROM python:3
+FROM python:3.12
 
 ARG PROJDIR=/proj-dir
 ARG WORKERDIR=/proj-dir/worker
@@ -14,7 +14,7 @@ ADD ./worker $PROJDIR/worker
 ADD ./common $PROJDIR/common
 
 # hack to jump over PEP668
-ENV PIP_BREAK_SYSTEM_PACKAGES 1
+ENV PIP_BREAK_SYSTEM_PACKAGES=1
 
 # install apt dependencies
 RUN apt-get -y update
