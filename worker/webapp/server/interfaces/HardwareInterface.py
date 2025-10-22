@@ -5,7 +5,6 @@ import logging
 import time
 from rpi_ws281x import *
 
-
 # LED strip configuration:
 LED_COUNT = 300  # Number of LED pixels.
 LED_PIN = 18  # GPIO pin connected to the pixels (18 uses PWM!).
@@ -59,11 +58,12 @@ class HardwareInterface:
                 LED_BRIGHTNESS,
                 LED_CHANNEL,
             )
+
         self.strip.begin()
-        pass
 
-    def colorWipe(self, newColourTuple=None, wait_ms=10):
 
+    def colorWipe(self, newColourTuple=None, wait_ms=5):
+        
         if newColourTuple is None:
             newColourTuple = self._hexToRGB(self.currentHexValue)
 
@@ -73,39 +73,22 @@ class HardwareInterface:
             self.strip.setPixelColor(i, newCouple)
             self.strip.show()
             time.sleep(wait_ms / 1000.0)
+        logging.info(f"HardwareInterface.colorWipe() finished")
 
     def updateColour(self, newColour):
         self.currentHexValue = newColour
         self.colorWipe()
 
     def toggleActivation(self, active: bool):
-        logging.info(f"HardwareInterface.toggleActivation() called with {active}")
-        if active:
-            logging.info(f"new colour: {self._hexToRGB(self.currentHexValue)}")
-            self.colorWipe()
-        else:
-            self.colorWipe(self._hexToRGB(self.hexOffValue))
-            logging.info(f"new colour: {self._hexToRGB(self.hexOffValue)}")
+        newColour = self._hexToRGB(self.currentHexValue) if active else self._hexToRGB(self.hexOffValue)
+        logging.info(f"HardwareInterface.toggleActivation({active}) called, new colour={newColour}")
+        self.colorWipe(newColour)
 
     def getCurrentStateOfHardware(self) -> dict:
 
-        logging.info(f"getCurrentStateOfHardware called")
-        pixelValues = self._getPixelValues()
-        logging.info(f"pixelValues={pixelValues}")
-
-        mostCommonPixelValue = max(set(pixelValues), key=pixelValues.count)
-        numOfDifferentPixelValues = len(set(pixelValues))
-        systemIsOn = mostCommonPixelValue != self.hexOffValue
-        # self.currentHexValue = mostCommonPixelValue if systemIsOn else self.hexOffValue
-
-        if numOfDifferentPixelValues > 1:
-            logging.info(
-                f"State is inconsistent: mostCommonPixelValue={mostCommonPixelValue} numOfDifferentPixelValues={numOfDifferentPixelValues}. Correcting to active={systemIsOn} colour={self.currentHexValue}"
-            )
-            self.toggleActivation(systemIsOn)
-
-        state = {"active": systemIsOn, "rgbValue": self.currentHexValue}
-        logging.info(f"getCurrentStateOfHardware returning with state={state}")
+        firstPixelValue = self._getPixelValues()[0]
+        state = {"active": firstPixelValue != self.hexOffValue, "rgbValue": firstPixelValue}
+        logging.info(f"HardwareInterface.getCurrentStateOfHardware returning with state={state}")
 
         return state
 
@@ -122,4 +105,5 @@ class HardwareInterface:
             colour = self.strip.getPixelColorRGB(pixelId)
             colourTuple = (colour.r, colour.g, colour.b)
             pixelValues.append(self._rgbToHex(colourTuple))
+
         return pixelValues

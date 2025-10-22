@@ -12,12 +12,12 @@ from server.interfaces.HardwareInterface import HardwareInterface
 sys.path.insert(1, "../../")
 from common.controllers import LoggingController
 
+LoggingController.initLogging()
 
 # create app
 app = Flask(__name__)
 hardwareInterface = HardwareInterface()  # create the stateful hardware interface
 
-LoggingController.initLogging()
 
 
 @app.after_request
