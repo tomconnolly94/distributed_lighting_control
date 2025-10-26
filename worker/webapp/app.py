@@ -6,6 +6,7 @@ import json
 import sys
 import logging
 import os
+import threading
 
 # importing necessary functions from dotenv library
 from dotenv import load_dotenv
@@ -15,6 +16,7 @@ load_dotenv()
 
 # internal dependencies
 from server.interfaces.HardwareInterface import HardwareInterface
+from videoBacklightingExperiment.videoEdger import runFullVideoExtraction
 
 sys.path.insert(1, "../../")
 from common.controllers import LoggingController
@@ -67,6 +69,36 @@ def GetCurrentState():
 
     return Response(
         response=json.dumps(workersCurrentState),
+        status=200,
+        mimetype="application/json",
+    )
+
+
+exit_event = threading.Event()
+videoExtractingIsRunning = False
+
+
+@app.route("/toggleVideoEdger", methods=["GET"])
+def GetCurrentState():
+    logging.info(f"toggleVideoEdger request received")
+
+    exit_event.clear()
+    t = threading.Thread(target=runFullVideoExtraction, args=(exit_event,), daemon=True)
+
+    if videoExtractingIsRunning:
+        try:
+            logging.info(f"Video extraction stopping.")
+            exit_event.set()
+            videoExtractingIsRunning = False
+        except Exception as e:
+            print(e)
+    else:
+        logging.info(f"Video extraction starting.")
+        t.start()
+        videoExtractingIsRunning = True
+
+    return Response(
+        response=json.dumps({"videoExtractingIsRunning": videoExtractingIsRunning}),
         status=200,
         mimetype="application/json",
     )

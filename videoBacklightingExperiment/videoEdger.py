@@ -8,6 +8,7 @@ from rpi_ws281x import *
 from dotenv import load_dotenv
 import cv2
 import turtle  # led light mocking with drawing
+import threading
 
 # internal dependencies
 
@@ -29,7 +30,7 @@ LED_BRIGHTNESS = 200  # 65      # Set to 0 for darkest and 255 for brightest
 LED_INVERT = False  # True to invert the signal (when using NPN transistor level shift)
 LED_CHANNEL = 0  # set to '1' for GPIOs 13, 19, 41, 45 or 53
 
-debug = False
+debug = True
 useTestLeds = True
 
 
@@ -147,7 +148,7 @@ def extractColoursFromSide(frame, xStart, xEnd, yStart, yEnd):
         [xStart] if xEnd - xStart == 1 else range(xStart, xEnd, xJump)
     )  # TODO: can this range be precomputed since the inputs are predictable
 
-    yJump = math.floor(yEnd / 100)
+    yJump = math.ceil(yEnd / 100)
     # yJump = 1
     yIndexesToTraverse = [yStart] if yEnd - yStart == 1 else range(yStart, yEnd, yJump)
     # get side of pixels
@@ -164,7 +165,7 @@ def findFirstRowOfColour(frame):
     columnIndex = int(len(frame[0]) / 2)
 
     for pixelRowIndex, pixelRow in enumerate(frame):
-        # print(pixelRow[:10])
+        # print(f"pixelRow={pixelRow}")
         if pixelRowIndex > (
             len(frame) / 2
         ):  # exit if we dont find a colourful row of pixels by 25% down the screen
@@ -172,8 +173,8 @@ def findFirstRowOfColour(frame):
 
             return 0
 
-        for pixel in list(pixelRow[columnIndex]):
-            print(f"pixel: {pixel}")
+        # for pixel in list(pixelRow[columnIndex]):
+        #     print(f"pixel: {pixel}")
 
         if all(pixel > 1 for pixel in list(pixelRow[columnIndex])):
             return pixelRowIndex + 1
@@ -194,8 +195,8 @@ def findLastRowOfColour(frame):
 
             return 0
 
-        for pixel in list(pixelRow[columnIndex]):
-            print(f"pixel: {pixel}")
+        # for pixel in list(pixelRow[columnIndex]):
+        #     print(f"pixel: {pixel}")
 
         if all(pixel > 1 for pixel in list(pixelRow[columnIndex])):
             return pixelRowIndex + 1
@@ -222,16 +223,16 @@ def extractColoursFromFrame(frame):
             frame,
             0,
             width,
-            topFirstColourPixelRowIndex,
-            topFirstColourPixelRowIndex + 1,
+            bottomLastColourPixelRowIndex - 1,
+            bottomLastColourPixelRowIndex,
         ),  # top edge
         extractColoursFromSide(frame, width - 1, width, 0, height),  # right edge
         extractColoursFromSide(
             frame,
             0,
             width,
-            bottomLastColourPixelRowIndex - 1,
-            bottomLastColourPixelRowIndex,
+            topFirstColourPixelRowIndex,
+            topFirstColourPixelRowIndex + 1,
         )[
             ::-1
         ],  # bottom edge
@@ -253,7 +254,7 @@ def loadGlobalEnvVars():
     LEFT_SIDE_LENGTH = int(os.getenv("LEFT_SIDE_LENGTH"))
 
 
-def runFullVideoExtraction():
+def runFullVideoExtraction(exit_event):
 
     load_dotenv()
     loadGlobalEnvVars()
@@ -270,6 +271,10 @@ def runFullVideoExtraction():
         sys.exit()
 
     while True:
+
+        if exit_event.is_set():
+            print(f"End {threading.current_thread().name} ")
+            return
 
         # reading from frame
         ret, frame = cap.read()
