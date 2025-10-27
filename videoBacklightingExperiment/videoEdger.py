@@ -327,10 +327,15 @@ def colorWipe(strip, color, wait_ms=50):
         time.sleep(wait_ms / 1000.0)
 
 
+class MockExitEvent:
+    def is_set(self):
+        return False
+
+
 def main():
     print("Press Ctrl-C to quit.")
 
-    runFullVideoExtraction()
+    runFullVideoExtraction(MockExitEvent())
 
 
 if __name__ == "__main__":
