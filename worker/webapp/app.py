@@ -28,13 +28,14 @@ app = Flask(__name__)
 hardwareInterface = HardwareInterface()  # create the stateful hardware interface
 
 
-@app.after_request
-def add_header(r):
-    r.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    r.headers["Pragma"] = "no-cache"
-    r.headers["Expires"] = "0"
-    r.headers["Cache-Control"] = "public, max-age=0"
-    return r
+
+# @app.after_request
+# def add_header(r):
+#     r.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+#     r.headers["Pragma"] = "no-cache"
+#     r.headers["Expires"] = "0"
+#     r.headers["Cache-Control"] = "public, max-age=0"
+#     return r
 
 
 @app.route("/updateColour", methods=["GET"])
@@ -78,9 +79,9 @@ exit_event = threading.Event()
 videoExtractingIsRunning = False
 
 
-@app.route("/toggleVideoEdger", methods=["GET"])
-def GetCurrentState():
-    logging.info(f"toggleVideoEdger request received")
+@app.route("/toggleVideoEdgerActivation", methods=["GET"])
+def toggleVideoEdgerActivation():
+    logging.info(f"toggleVideoEdgerActivation request received")
 
     exit_event.clear()
     t = threading.Thread(target=runFullVideoExtraction, args=(exit_event,), daemon=True)
