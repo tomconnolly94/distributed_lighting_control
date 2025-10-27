@@ -1,7 +1,6 @@
-
 /* general styles */
 
-p{
+p {
     margin: 0px;
     margin-top: 0px;
     margin-bottom: 0px;
@@ -13,7 +12,8 @@ p{
     padding: 20px;
     margin: 2% 0%;
 }
-.panel{
+
+.panel {
     margin: 5px 0px;
 }
 
@@ -25,7 +25,8 @@ body {
     background-color: black;
 }
 
-html, body {
+html,
+body {
     height: 100%;
 }
 
@@ -35,13 +36,13 @@ html, body {
 
 /* titlePanel styles */
 
-#titlePanel{
+#titlePanel {
     margin: 10px;
     color: white;
 }
 
-#titlePanel > h1{
-    text-align:center;
+#titlePanel>h1 {
+    text-align: center;
 }
 
 /* titlePanel styles */
@@ -53,17 +54,18 @@ html, body {
     border: 1px solid white;
 }
 
-#inputPanel > h2 {
-    color:white;
+#inputPanel>h2 {
+    color: white;
 }
 
-#colorPicker{
+#colorPicker {
     width: 100%;
     margin: 10px 0px;
     height: 70px;
 }
 
-#activationToggleContainer{
+#activationToggleContainer,
+#videoEdgerActivationToggleContainer {
     padding-left: 40%;
 
     label {

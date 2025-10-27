@@ -90,10 +90,12 @@ def GetCurrentState():
             logging.info(f"Video extraction stopping.")
             exit_event.set()
             videoExtractingIsRunning = False
+            hardwareInterface.toggleActivation(True)
         except Exception as e:
             print(e)
     else:
         logging.info(f"Video extraction starting.")
+        hardwareInterface.toggleActivation(False)
         t.start()
         videoExtractingIsRunning = True
 

@@ -3,6 +3,7 @@
 # external dependencies
 import grequests
 from requests import Response
+import requests
 import logging
 import os
 import re
@@ -14,6 +15,21 @@ def sendNewColourToWorkers(newColour):
 
 def toggleWorkerActivation(active: bool):
     sendRequestToWorkers("toggleActivation", {"activate": active})
+
+
+def toggleWorkerVideoEdgerActivation(active: bool):
+    # sendRequestToWorkers("toggleVideoEdgerActivation", {"activate": active})
+
+    workerIPAddress = os.getenv("VIDEO_EDGER_HOST_IP_ADDRESS")
+    logging.info(f"worker IP: {workerIPAddress}")
+    port = os.getenv("WORKER_PORT")
+
+    url = (
+        f"http://{workerIPAddress}:{port}/toggleVideoEdgerActivation?activate={active}"
+    )
+    logging.info(f"Request sent to {url}")
+    response = requests.get(f"{url}")
+    logging.info(f"Response={response}")
 
 
 def getWorkerStates():

@@ -4,7 +4,12 @@
 import logging
 
 # internal dependencies
-from server.interfaces.WorkerInterface import sendNewColourToWorkers, toggleWorkerActivation, getWorkerStates
+from server.interfaces.WorkerInterface import (
+    sendNewColourToWorkers,
+    toggleWorkerActivation,
+    getWorkerStates,
+    toggleWorkerVideoEdgerActivation,
+)
 
 
 def updateColour(newColour: str):
@@ -15,12 +20,18 @@ def toggleActivation(active: bool):
     toggleWorkerActivation(active)
 
 
+def toggleVideoEdgerActivation(active: bool):
+    toggleWorkerVideoEdgerActivation(active)
+
+
 def getCurrentStatesOfSystem():
     workersCurrentStates = getWorkerStates()
     statesValues = list(workersCurrentStates.values())
 
     # detect inconsistent state and repair it by activating all leds
-    stateIsConsistent = all(state["active"] == statesValues[0]["active"] for state in statesValues)
+    stateIsConsistent = all(
+        state["active"] == statesValues[0]["active"] for state in statesValues
+    )
 
     logging.info(f"StateIsConsistent: {stateIsConsistent}")
     logging.info(f"Worker states: {statesValues}")

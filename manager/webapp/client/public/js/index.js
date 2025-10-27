@@ -6,7 +6,7 @@
 // //
 // //////////////////////////////////////////////////////////////////////
 
-$("#colorPicker").on("input", function(event) {
+$("#colorPicker").on("input", function (event) {
 	let colour = event.target.value.replace("#", "");
 	console.log(`Colour change event triggered. New colour: ${colour}`);
 
@@ -29,20 +29,20 @@ $("#colorPicker").on("input", function(event) {
 	});
 });
 
-$('#onOffSwitch').change(function() {
-    if (this.checked) {
-		toggleActivation(true, function(){
+$('#onOffSwitch').change(function () {
+	if (this.checked) {
+		toggleActivation(true, function () {
 			getCurrentWorkerStates();
 		});
-    } else {
-		toggleActivation(false, function(){
+	} else {
+		toggleActivation(false, function () {
 
 		});
-		$("#colorPicker")[0].hidden = true;
-    }
+		$("#settingsBox")[0].hidden = true;
+	}
 });
 
-function toggleActivation(activate, successCallback){
+function toggleActivation(activate, successCallback) {
 	axios.get(`/toggleActivation?activate=${activate}`).then((response) => {
 		console.log(`Toggle activation confirmed. New state: ${activate}`);
 		successCallback();
@@ -63,7 +63,40 @@ function toggleActivation(activate, successCallback){
 	});
 }
 
-function getCurrentWorkerStates(){
+$('#videoEdgerActivationSwitch').change(function () {
+	if (this.checked) {
+		toggleVideoEdgerActivation(true, function () {
+			getCurrentWorkerStates();
+		});
+	} else {
+		toggleVideoEdgerActivation(false, function () {
+
+		});
+	}
+});
+
+function toggleVideoEdgerActivation(activate, successCallback) {
+	axios.get(`/toggleVideoEdgerActivation?activate=${activate}`).then((response) => {
+		console.log(`Toggle video edger activation confirmed. New state: ${activate}`);
+		successCallback();
+	}).catch(function (error) {
+		if (error.response) {
+			// The request was made and the server responded with a status code
+			// that falls out of the range of 2xx
+			console.log(error.response.data);
+			console.log(error.response.status);
+			console.log(error.response.headers);
+		} else if (error.request) {
+			// The request was made but no response was received
+			console.log(error.request);
+		} else {
+			// Something happened in setting up the request that triggered an Error
+			console.log('Error', error.message);
+		};
+	});
+}
+
+function getCurrentWorkerStates() {
 	console.log("getCurrentWorkerStates triggered.");
 
 	axios.get("/currentState").then((response) => {
@@ -87,14 +120,14 @@ function getCurrentWorkerStates(){
 	});
 }
 
-function applyState(state){
+function applyState(state) {
 	console.log("applyState");
 	console.log(state);
 	console.log(state["rgbValue"]);
 	console.log(`#${state["rgbValue"]}`);
 	$('#onOffSwitch')[0].checked = state["active"];
 	$("#colorPicker")[0].value = `#${state["rgbValue"]}`;
-	$("#colorPicker")[0].hidden = !state["active"];
+	$("#settingsBox")[0].hidden = !state["active"];
 }
 
 getCurrentWorkerStates()
