@@ -1,12 +1,10 @@
 # README #
 
-This README would normally document whatever steps are necessary to get your application up and running.
+<img width="1001" height="480" alt="Screenshot from 2026-01-26 21-42-37" src="https://github.com/user-attachments/assets/a477fcbb-1272-4a5e-9008-987a1ef669f6" />
 
 ### What is this repository for? ###
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+* Running a modular lighting system hosted on a distributed set of computers (I used RPi zeroes)
 
 ### How do I get set up? ###
 
